@@ -1,0 +1,22 @@
+/**
+ * Centralized configuration for G1161: Cuckoo Centrifuge.
+ */
+export const CONFIG = {
+  CANVAS: {
+    LOGICAL_WIDTH: 960,
+    LOGICAL_HEIGHT: 640,
+    BACKGROUND_COLOR: "#0b1120",
+  },
+  CENTRIFUGE: {
+    RADIUS: 180,
+    RING_COLOR: "#38bdf8",
+    RING_WIDTH: 4,
+    ROTATION_SPEED: 0.6, // radians per second
+  },
+  GAME_STATES: {
+    MENU: "MENU",
+    PLAYING: "PLAYING",
+    PAUSED: "PAUSED",
+    GAME_OVER: "GAME_OVER",
+  },
+};

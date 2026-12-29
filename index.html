@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G1161 - Cuckoo Centrifuge</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="game-wrapper">
+    <header id="game-hud" class="hud">
+      <div class="hud-left">
+        <span class="game-title">G1161: Cuckoo Centrifuge</span>
+      </div>
+      <div class="hud-right">
+        <span id="hud-score">Score: 0</span>
+        <span id="hud-status">State: MENU</span>
+      </div>
+    </header>
+
+    <main id="canvas-container">
+      <canvas id="game-canvas" aria-label="Cuckoo Centrifuge Game Canvas"></canvas>
+
+      <div id="main-screen" class="overlay-screen">
+        <div class="panel">
+          <h1>Cuckoo Centrifuge</h1>
+          <p class="subtitle">G1161 &mdash; Phase 1</p>
+          <button id="btn-start" type="button" class="btn-primary">Start Game</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
