@@ -12,6 +12,8 @@ export class GameState {
     this.level = 1;
     this.soundEnabled = true;
     this.centrifugeAngle = 0;
+    this.drumSpinVelocity = 0;
+    this.drumInput = 0; // -1 (brake/reverse), 0 (coast), +1 (accelerate)
     this.elapsedTime = 0;
     this.oreManager = new OreManager();
     this.oreManager.spawnMixedBatch(24);
@@ -33,6 +35,8 @@ export class GameState {
     this.status = CONFIG.GAME_STATES.PLAYING;
     this.score = 0;
     this.centrifugeAngle = 0;
+    this.drumSpinVelocity = 0;
+    this.drumInput = 0;
     this.oreManager.spawnMixedBatch(24);
     this.pendulumChime.reset();
   }
@@ -52,6 +56,15 @@ export class GameState {
     this.pendulumChime.nudge(direction);
   }
 
+  setDrumInput(input) {
+    this.drumInput = input;
+  }
+
+  impulseDrumSpin(delta) {
+    if (this.status !== CONFIG.GAME_STATES.PLAYING) return;
+    this.drumSpinVelocity = Math.max(-2.0, Math.min(4.5, this.drumSpinVelocity + delta));
+  }
+
   /**
    * Advances game state by delta time (seconds).
    * @param {number} dt
@@ -62,10 +75,25 @@ export class GameState {
 
     this.pendulumChime.update(dt);
 
+    // Drum spin acceleration & natural deceleration
+    const accelRate = 3.2;
+    const decelRate = 1.4;
+    if (this.drumInput > 0) {
+      this.drumSpinVelocity = Math.min(4.5, this.drumSpinVelocity + accelRate * dt);
+    } else if (this.drumInput < 0) {
+      this.drumSpinVelocity = Math.max(-2.0, this.drumSpinVelocity - accelRate * dt);
+    } else if (this.drumSpinVelocity > 0) {
+      this.drumSpinVelocity = Math.max(0, this.drumSpinVelocity - decelRate * dt);
+    } else if (this.drumSpinVelocity < 0) {
+      this.drumSpinVelocity = Math.min(0, this.drumSpinVelocity + decelRate * dt);
+    }
+
     const levelConfig = CONFIG.LEVELS[this.level] || CONFIG.LEVELS[1];
-    const effectiveSpeed = levelConfig.rotationSpeed * this.pendulumChime.powerMultiplier;
+    const effectiveSpeed =
+      levelConfig.rotationSpeed * this.pendulumChime.powerMultiplier +
+      this.drumSpinVelocity;
     this.centrifugeAngle =
       (this.centrifugeAngle + effectiveSpeed * dt) % (Math.PI * 2);
-    this.oreManager.update(dt, effectiveSpeed);
+    this.oreManager.update(dt, Math.max(0.2, effectiveSpeed));
   }
 }

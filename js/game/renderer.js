@@ -35,7 +35,8 @@ export class Renderer {
       centerX,
       centerY,
       gameState.centrifugeAngle,
-      gameState.elapsedTime
+      gameState.elapsedTime,
+      gameState.drumSpinVelocity
     );
 
     gameState.oreManager.render(ctx, centerX, centerY);

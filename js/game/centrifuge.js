@@ -20,14 +20,15 @@ export class CentrifugeMachine {
    * @param {number} cy
    * @param {number} angle Rotor angle in radians
    * @param {number} time Elapsed time in seconds
+   * @param {number} drumSpinVelocity Current drum spin velocity
    */
-  render(ctx, cx, cy, angle, time) {
+  render(ctx, cx, cy, angle, time, drumSpinVelocity = 0) {
     ctx.save();
     ctx.translate(cx, cy);
 
     this.drawOuterCollectorRings(ctx);
     this.drawRotatingAssembly(ctx, angle, time);
-    this.drawCenterHub(ctx, angle);
+    this.drawCenterHub(ctx, angle, drumSpinVelocity);
 
     ctx.restore();
   }
@@ -165,7 +166,17 @@ export class CentrifugeMachine {
     ctx.restore();
   }
 
-  drawCenterHub(ctx, angle) {
+  drawCenterHub(ctx, angle, drumSpinVelocity = 0) {
+    // Rotation speed feedback arc around hub
+    const speedRatio = Math.min(1, Math.abs(drumSpinVelocity) / 4.5);
+    if (speedRatio > 0.02) {
+      ctx.beginPath();
+      ctx.arc(0, 0, 34, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * speedRatio);
+      ctx.strokeStyle = drumSpinVelocity >= 0 ? "#4ade80" : "#f87171";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    }
+
     ctx.save();
     ctx.rotate(angle * 2);
 

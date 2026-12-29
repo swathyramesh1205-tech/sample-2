@@ -91,8 +91,33 @@ function init() {
       gameState.nudgePendulum(-1);
     } else if (e.code === "ArrowRight" || e.code === "KeyD") {
       gameState.nudgePendulum(1);
+    } else if (e.code === "ArrowUp" || e.code === "KeyW") {
+      gameState.setDrumInput(1);
+    } else if (e.code === "ArrowDown" || e.code === "KeyS") {
+      gameState.setDrumInput(-1);
     }
   });
+
+  window.addEventListener("keyup", (e) => {
+    if (
+      e.code === "ArrowUp" ||
+      e.code === "KeyW" ||
+      e.code === "ArrowDown" ||
+      e.code === "KeyS"
+    ) {
+      gameState.setDrumInput(0);
+    }
+  });
+
+  canvasEl.addEventListener(
+    "wheel",
+    (e) => {
+      if (gameState.status !== CONFIG.GAME_STATES.PLAYING) return;
+      e.preventDefault();
+      gameState.impulseDrumSpin(e.deltaY < 0 ? 0.55 : -0.55);
+    },
+    { passive: false }
+  );
 
   canvasEl.addEventListener("click", () => {
     if (gameState.status === CONFIG.GAME_STATES.PLAYING) {
