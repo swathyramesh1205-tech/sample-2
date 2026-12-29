@@ -33,6 +33,14 @@ function init() {
   const levelCompleteSummaryEl = document.getElementById("level-complete-summary");
   const nextLevelBtn = document.getElementById("btn-next-level");
   const completeRestartBtn = document.getElementById("btn-complete-restart");
+  const victoryModalEl = document.getElementById("victory-modal");
+  const victorySummaryEl = document.getElementById("victory-summary");
+  const victoryRestartBtn = document.getElementById("btn-victory-restart");
+  const victoryMenuBtn = document.getElementById("btn-victory-menu");
+  const failureModalEl = document.getElementById("failure-modal");
+  const failureSummaryEl = document.getElementById("failure-summary");
+  const retryLevelBtn = document.getElementById("btn-retry-level");
+  const failureMenuBtn = document.getElementById("btn-failure-menu");
 
   const canvasManager = new CanvasManager(
     canvasEl,
@@ -103,6 +111,20 @@ function init() {
     } else {
       levelCompleteModalEl.classList.add("hidden");
     }
+
+    if (gameState.status === CONFIG.GAME_STATES.VICTORY) {
+      victorySummaryEl.textContent = `All 5 levels cleared! Final Score: ${gameState.score}`;
+      victoryModalEl.classList.remove("hidden");
+    } else {
+      victoryModalEl.classList.add("hidden");
+    }
+
+    if (gameState.status === CONFIG.GAME_STATES.GAME_OVER) {
+      failureSummaryEl.textContent = `Separated ${gameState.separatedCount}/${levelConfig.targetSeparations} ores. Try again!`;
+      failureModalEl.classList.remove("hidden");
+    } else {
+      failureModalEl.classList.add("hidden");
+    }
   };
 
   const startOrRestart = () => {
@@ -110,6 +132,17 @@ function init() {
     mainScreenEl.classList.add("hidden");
     instructionsModalEl.classList.add("hidden");
     levelCompleteModalEl.classList.add("hidden");
+    victoryModalEl.classList.add("hidden");
+    failureModalEl.classList.add("hidden");
+    syncHud();
+  };
+
+  const returnToMenu = () => {
+    gameState.status = CONFIG.GAME_STATES.MENU;
+    mainScreenEl.classList.remove("hidden");
+    levelCompleteModalEl.classList.add("hidden");
+    victoryModalEl.classList.add("hidden");
+    failureModalEl.classList.add("hidden");
     syncHud();
   };
 
@@ -154,6 +187,13 @@ function init() {
   menuRestartBtn.addEventListener("click", startOrRestart);
   hudRestartBtn.addEventListener("click", startOrRestart);
   completeRestartBtn.addEventListener("click", startOrRestart);
+  retryLevelBtn.addEventListener("click", startOrRestart);
+  victoryRestartBtn.addEventListener("click", () => {
+    gameState.setLevel(1);
+    startOrRestart();
+  });
+  victoryMenuBtn.addEventListener("click", returnToMenu);
+  failureMenuBtn.addEventListener("click", returnToMenu);
 
   nextLevelBtn.addEventListener("click", () => {
     const next = Math.min(5, gameState.level + 1);

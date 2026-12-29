@@ -79,8 +79,30 @@
           <h2>Level Complete!</h2>
           <p id="level-complete-summary" class="subtitle">You separated all target ores!</p>
           <div class="secondary-actions">
-            <button id="btn-next-level" type="button" class="btn-primary">Next Level</button>
+            <button id="btn-next-level" type="button" class="btn-primary">Continue to Next Level</button>
             <button id="btn-complete-restart" type="button" class="btn-secondary">Replay</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="victory-modal" class="overlay-screen hidden">
+        <div class="panel">
+          <h2>Grandmaster Victory!</h2>
+          <p id="victory-summary" class="subtitle">You mastered all 5 levels of G1161: Cuckoo Centrifuge!</p>
+          <div class="secondary-actions">
+            <button id="btn-victory-restart" type="button" class="btn-primary">Play Again</button>
+            <button id="btn-victory-menu" type="button" class="btn-secondary">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="failure-modal" class="overlay-screen hidden">
+        <div class="panel">
+          <h2>Time Expired!</h2>
+          <p id="failure-summary" class="subtitle">The centrifuge lost synchronization before completing the objective.</p>
+          <div class="secondary-actions">
+            <button id="btn-retry-level" type="button" class="btn-primary">Retry Level</button>
+            <button id="btn-failure-menu" type="button" class="btn-secondary">Main Menu</button>
           </div>
         </div>
       </div>

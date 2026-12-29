@@ -18,8 +18,10 @@ export class GameState {
     this.soundEnabled = true;
     this.centrifugeAngle = 0;
     this.drumSpinVelocity = 0;
-    this.drumInput = 0; // -1 (brake/reverse), 0 (coast), +1 (accelerate)
+    this.drumInput = 0;
+    this.timeRemaining = 60 + this.level * 15; // -1 (brake/reverse), 0 (coast), +1 (accelerate)
     this.elapsedTime = 0;
+    this.timeRemaining = 90;
     this.oreManager = new OreManager();
     this.oreManager.spawnMixedBatch(24);
     this.pendulumChime = new PendulumChimeSystem();
@@ -62,6 +64,7 @@ export class GameState {
     this.centrifugeAngle = 0;
     this.drumSpinVelocity = 0;
     this.drumInput = 0;
+    this.timeRemaining = 60 + this.level * 15;
     const levelConfig = CONFIG.LEVELS[this.level] || CONFIG.LEVELS[1];
     this.oreManager.spawnMixedBatch(this.level === 3 ? 32 : 24);
     this.pendulumChime.reset();
@@ -101,6 +104,12 @@ export class GameState {
     this.elapsedTime += dt;
     if (this.status !== CONFIG.GAME_STATES.PLAYING) return;
 
+    this.timeRemaining = Math.max(0, this.timeRemaining - dt);
+    if (this.timeRemaining <= 0) {
+      this.status = CONFIG.GAME_STATES.GAME_OVER;
+      return;
+    }
+
     this.pendulumChime.update(dt);
     this.temperatureCycler.update(dt);
     this.cuckooWeightManager.update(dt);
@@ -136,11 +145,15 @@ export class GameState {
       this.separatedCount += Math.round(earned / 25);
       const target = levelConfig.targetSeparations || 6;
       if (this.separatedCount >= target) {
-        this.status = CONFIG.GAME_STATES.LEVEL_COMPLETE;
         this.completedLevels.add(this.level);
-        if (this.level >= this.unlockedLevel && this.unlockedLevel < 5) {
-          this.unlockedLevel = this.level + 1;
-          this.saveUnlockedLevel();
+        if (this.level >= 5) {
+          this.status = CONFIG.GAME_STATES.VICTORY;
+        } else {
+          this.status = CONFIG.GAME_STATES.LEVEL_COMPLETE;
+          if (this.level >= this.unlockedLevel) {
+            this.unlockedLevel = this.level + 1;
+            this.saveUnlockedLevel();
+          }
         }
       }
     }
