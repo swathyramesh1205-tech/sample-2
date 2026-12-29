@@ -89,7 +89,7 @@ export class OreManager {
    * @param {number} powerMultiplier
    * @returns {number} Points earned from separated ores
    */
-  update(dt, rotationSpeed, powerMultiplier = 1.0, cuckooWeightManager = null) {
+  update(dt, rotationSpeed, powerMultiplier = 1.0, cuckooWeightManager = null, nodeCount = 8) {
     let pointsEarned = 0;
     const isValidSeparation = rotationSpeed >= 0.9 && powerMultiplier >= 1.05;
     const collectorRadius = CONFIG.CENTRIFUGE.RADIUS + 20;
@@ -117,7 +117,7 @@ export class OreManager {
 
         // Check if ore reached the outer collector ring
         if (!blocked && ore.radius >= collectorRadius - 2) {
-          const segmentIndex = Math.floor((ore.angle / (Math.PI * 2)) * 8) % 8;
+          const segmentIndex = Math.floor((ore.angle / (Math.PI * 2)) * nodeCount) % nodeCount;
           const isHeavySegment = segmentIndex % 2 === 0;
           const matchesRing =
             (ore.type.targetRing === "HEAVY" && isHeavySegment) ||

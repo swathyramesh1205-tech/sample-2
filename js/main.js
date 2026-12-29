@@ -128,6 +128,9 @@ function init() {
   };
 
   const startOrRestart = () => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
     gameState.restartGame();
     mainScreenEl.classList.add("hidden");
     instructionsModalEl.classList.add("hidden");
@@ -160,8 +163,9 @@ function init() {
         gameState.status === CONFIG.GAME_STATES.PLAYING
       );
       if (
-        lastStatus !== CONFIG.GAME_STATES.LEVEL_COMPLETE &&
-        gameState.status === CONFIG.GAME_STATES.LEVEL_COMPLETE
+        lastStatus !== gameState.status &&
+        (gameState.status === CONFIG.GAME_STATES.LEVEL_COMPLETE ||
+          gameState.status === CONFIG.GAME_STATES.VICTORY)
       ) {
         soundManager.playLevelComplete();
       }

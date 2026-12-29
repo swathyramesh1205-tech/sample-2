@@ -138,7 +138,8 @@ export class GameState {
       dt,
       effectiveSpeed,
       this.pendulumChime.powerMultiplier,
-      this.cuckooWeightManager
+      this.cuckooWeightManager,
+      levelConfig.nodes || 8
     );
     if (earned > 0) {
       this.score += earned;
