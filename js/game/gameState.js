@@ -1,4 +1,5 @@
 import { CONFIG } from "../config.js";
+import { OreManager } from "./ores.js";
 
 /**
  * Manages the current state of the game.
@@ -11,6 +12,8 @@ export class GameState {
     this.soundEnabled = true;
     this.centrifugeAngle = 0;
     this.elapsedTime = 0;
+    this.oreManager = new OreManager();
+    this.oreManager.spawnMixedBatch(24);
   }
 
   setLevel(level) {
@@ -28,6 +31,7 @@ export class GameState {
     this.status = CONFIG.GAME_STATES.PLAYING;
     this.score = 0;
     this.centrifugeAngle = 0;
+    this.oreManager.spawnMixedBatch(24);
   }
 
   restartGame() {
@@ -45,5 +49,6 @@ export class GameState {
     const levelConfig = CONFIG.LEVELS[this.level] || CONFIG.LEVELS[1];
     this.centrifugeAngle =
       (this.centrifugeAngle + levelConfig.rotationSpeed * dt) % (Math.PI * 2);
+    this.oreManager.update(dt, levelConfig.rotationSpeed);
   }
 }

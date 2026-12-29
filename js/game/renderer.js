@@ -37,5 +37,7 @@ export class Renderer {
       gameState.centrifugeAngle,
       gameState.elapsedTime
     );
+
+    gameState.oreManager.render(ctx, centerX, centerY);
   }
 }
