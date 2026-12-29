@@ -79,6 +79,36 @@ export class CuckooWeightManager {
   }
 
   /**
+   * Resolves circle-to-circle collision between an ore and any active cuckoo weight,
+   * preventing ores from passing through or getting stuck inside moving obstacles.
+   * @param {{ angle: number, radius: number, type: { size: number } }} ore
+   * @param {number} minRadius
+   */
+  resolveOreCollision(ore, minRadius) {
+    if (!this.active) return;
+
+    const ox = Math.cos(ore.angle) * ore.radius;
+    const oy = Math.sin(ore.angle) * ore.radius;
+    const weightRadius = 15;
+
+    for (const w of this.weights) {
+      const wx = Math.cos(w.angle) * w.radius;
+      const wy = Math.sin(w.angle) * w.radius;
+      const dx = ox - wx;
+      const dy = oy - wy;
+      const dist = Math.hypot(dx, dy);
+      const minDist = ore.type.size + weightRadius;
+
+      if (dist < minDist) {
+        // Push ore radially inward and tangentially clear of the weight
+        ore.radius = Math.max(minRadius, ore.radius - (minDist - dist + 6));
+        const pushDir = ore.angle >= w.angle ? 1 : -1;
+        ore.angle = (ore.angle + pushDir * 0.14 + Math.PI * 2) % (Math.PI * 2);
+      }
+    }
+  }
+
+  /**
    * @param {CanvasRenderingContext2D} ctx
    * @param {number} cx
    * @param {number} cy

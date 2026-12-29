@@ -110,6 +110,11 @@ export class OreManager {
           ore.radius = Math.min(collectorRadius, ore.radius + radialSpeed * dt);
         }
 
+        // Resolve physical collision with moving cuckoo weights
+        if (cuckooWeightManager) {
+          cuckooWeightManager.resolveOreCollision(ore, this.minRadius);
+        }
+
         // Check if ore reached the outer collector ring
         if (!blocked && ore.radius >= collectorRadius - 2) {
           const segmentIndex = Math.floor((ore.angle / (Math.PI * 2)) * 8) % 8;
@@ -123,6 +128,10 @@ export class OreManager {
             // Respawn fresh ore near the hub
             ore.radius = this.minRadius + Math.random() * 20;
             ore.angle = Math.random() * Math.PI * 2;
+          } else {
+            // Bounce off non-matching collector wall & slide tangentially so it never gets stuck
+            ore.radius = collectorRadius - 6;
+            ore.angle = (ore.angle + 0.08) % (Math.PI * 2);
           }
         }
       } else {
@@ -131,6 +140,12 @@ export class OreManager {
         if (ore.radius > fallbackRadius) {
           ore.radius = Math.max(fallbackRadius, ore.radius - 18 * dt);
         }
+      }
+
+      // Enforce solid center hub boundary
+      const minHubBoundary = this.minRadius + ore.type.size;
+      if (ore.radius < minHubBoundary) {
+        ore.radius = minHubBoundary;
       }
     }
 
