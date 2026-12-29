@@ -130,3 +130,125 @@ body {
 .btn-primary:active {
   transform: scale(0.98);
 }
+
+.ref-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #f5d487;
+  background-color: rgba(180, 130, 62, 0.2);
+  border: 1px solid rgba(212, 163, 89, 0.45);
+  border-radius: 999px;
+}
+
+.menu-panel {
+  min-width: 360px;
+  max-width: 440px;
+}
+
+.menu-section {
+  margin-bottom: 1.5rem;
+}
+
+.section-label {
+  display: block;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 0.6rem;
+}
+
+.level-buttons {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.btn-level {
+  padding: 0.5rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background-color: #0f172a;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-level:hover {
+  color: var(--text-primary);
+  border-color: var(--accent-primary);
+}
+
+.btn-level.active {
+  color: #0f172a;
+  background-color: #f5d487;
+  border-color: #f5d487;
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.secondary-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.btn-secondary {
+  padding: 0.55rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background-color: #0f172a;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent-primary);
+  background-color: #162033;
+}
+
+.btn-hud {
+  padding: 0.25rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background-color: #0f172a;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-hud:hover {
+  border-color: var(--accent-primary);
+}
+
+.instructions-panel {
+  max-width: 420px;
+}
+
+.instructions-panel h2 {
+  margin-bottom: 1rem;
+  color: #f5d487;
+}
+
+.instructions-list {
+  text-align: left;
+  margin-bottom: 1.5rem;
+  padding-left: 1.25rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  font-size: 0.92rem;
+}

@@ -10,7 +10,15 @@ import { Renderer } from "./game/renderer.js";
 function init() {
   const canvasEl = document.getElementById("game-canvas");
   const mainScreenEl = document.getElementById("main-screen");
+  const instructionsModalEl = document.getElementById("instructions-modal");
   const startBtn = document.getElementById("btn-start");
+  const instructionsBtn = document.getElementById("btn-instructions");
+  const closeInstructionsBtn = document.getElementById("btn-close-instructions");
+  const soundBtn = document.getElementById("btn-sound");
+  const menuRestartBtn = document.getElementById("btn-menu-restart");
+  const hudRestartBtn = document.getElementById("btn-hud-restart");
+  const levelButtons = document.querySelectorAll(".btn-level");
+  const hudLevelEl = document.getElementById("hud-level");
   const hudScoreEl = document.getElementById("hud-score");
   const hudStatusEl = document.getElementById("hud-status");
 
@@ -23,8 +31,16 @@ function init() {
   const renderer = new Renderer(canvasManager);
 
   const syncHud = () => {
+    hudLevelEl.textContent = `Level: ${gameState.level}`;
     hudScoreEl.textContent = `Score: ${gameState.score}`;
     hudStatusEl.textContent = `State: ${gameState.status}`;
+  };
+
+  const startOrRestart = () => {
+    gameState.restartGame();
+    mainScreenEl.classList.add("hidden");
+    instructionsModalEl.classList.add("hidden");
+    syncHud();
   };
 
   const loop = new GameLoop(
@@ -36,10 +52,31 @@ function init() {
     }
   );
 
-  startBtn.addEventListener("click", () => {
-    gameState.startNewGame();
-    mainScreenEl.classList.add("hidden");
-    syncHud();
+  levelButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const selectedLevel = Number(btn.dataset.level);
+      gameState.setLevel(selectedLevel);
+      levelButtons.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      syncHud();
+    });
+  });
+
+  startBtn.addEventListener("click", startOrRestart);
+  menuRestartBtn.addEventListener("click", startOrRestart);
+  hudRestartBtn.addEventListener("click", startOrRestart);
+
+  instructionsBtn.addEventListener("click", () => {
+    instructionsModalEl.classList.remove("hidden");
+  });
+
+  closeInstructionsBtn.addEventListener("click", () => {
+    instructionsModalEl.classList.add("hidden");
+  });
+
+  soundBtn.addEventListener("click", () => {
+    const enabled = gameState.toggleSound();
+    soundBtn.textContent = `Sound: ${enabled ? "ON" : "OFF"}`;
   });
 
   syncHud();

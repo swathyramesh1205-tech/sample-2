@@ -13,8 +13,10 @@
         <span class="game-title">G1161: Cuckoo Centrifuge</span>
       </div>
       <div class="hud-right">
+        <span id="hud-level">Level: 1</span>
         <span id="hud-score">Score: 0</span>
         <span id="hud-status">State: MENU</span>
+        <button id="btn-hud-restart" type="button" class="btn-hud">Restart</button>
       </div>
     </header>
 
@@ -22,10 +24,41 @@
       <canvas id="game-canvas" aria-label="Cuckoo Centrifuge Game Canvas"></canvas>
 
       <div id="main-screen" class="overlay-screen">
-        <div class="panel">
+        <div class="panel menu-panel">
+          <span class="ref-badge">REF. G1161</span>
           <h1>Cuckoo Centrifuge</h1>
-          <p class="subtitle">G1161 &mdash; Phase 1</p>
-          <button id="btn-start" type="button" class="btn-primary">Start Game</button>
+          <p class="subtitle">Clockmaker's Attic Edition</p>
+
+          <div class="menu-section">
+            <span class="section-label">Select Level</span>
+            <div id="level-selector" class="level-buttons">
+              <button type="button" class="btn-level active" data-level="1">1. Apprentice</button>
+              <button type="button" class="btn-level" data-level="2">2. Clockmaker</button>
+              <button type="button" class="btn-level" data-level="3">3. Grandmaster</button>
+            </div>
+          </div>
+
+          <div class="menu-actions">
+            <button id="btn-start" type="button" class="btn-primary">Start Game</button>
+            <div class="secondary-actions">
+              <button id="btn-instructions" type="button" class="btn-secondary">Instructions</button>
+              <button id="btn-sound" type="button" class="btn-secondary">Sound: ON</button>
+              <button id="btn-menu-restart" type="button" class="btn-secondary">Restart</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="instructions-modal" class="overlay-screen hidden">
+        <div class="panel instructions-panel">
+          <h2>Instructions</h2>
+          <ul class="instructions-list">
+            <li>Choose your difficulty level from the main menu.</li>
+            <li>Watch the rotating brass centrifuge in the clockmaker's attic.</li>
+            <li>Use the HUD <strong>Restart</strong> button anytime to reset your run.</li>
+            <li>Toggle <strong>Sound</strong> on or off at any time from the menu.</li>
+          </ul>
+          <button id="btn-close-instructions" type="button" class="btn-primary">Back to Menu</button>
         </div>
       </div>
     </main>

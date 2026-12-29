@@ -19,4 +19,9 @@ export const CONFIG = {
     PAUSED: "PAUSED",
     GAME_OVER: "GAME_OVER",
   },
+  LEVELS: {
+    1: { name: "Apprentice", rotationSpeed: 0.6 },
+    2: { name: "Clockmaker", rotationSpeed: 1.0 },
+    3: { name: "Grandmaster", rotationSpeed: 1.5 },
+  },
 };
