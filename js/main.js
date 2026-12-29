@@ -1,6 +1,7 @@
 import { CONFIG } from "./config.js";
 import { CanvasManager } from "./core/canvas.js";
 import { GameLoop } from "./core/gameLoop.js";
+import { SoundManager } from "./core/soundManager.js";
 import { GameState } from "./game/gameState.js";
 import { Renderer } from "./game/renderer.js";
 
@@ -40,6 +41,8 @@ function init() {
   );
   const gameState = new GameState();
   const renderer = new Renderer(canvasManager);
+  const soundManager = new SoundManager();
+  let lastStatus = gameState.status;
 
   const syncLevelButtons = () => {
     levelButtons.forEach((btn) => {
@@ -113,6 +116,23 @@ function init() {
   const loop = new GameLoop(
     (dt) => {
       gameState.update(dt);
+      const levelConfig = CONFIG.LEVELS[gameState.level] || CONFIG.LEVELS[1];
+      const effectiveSpeed =
+        (levelConfig.rotationSpeed * gameState.pendulumChime.powerMultiplier +
+          gameState.drumSpinVelocity) *
+        gameState.temperatureCycler.rotationModifier;
+      soundManager.update(
+        dt,
+        effectiveSpeed,
+        gameState.status === CONFIG.GAME_STATES.PLAYING
+      );
+      if (
+        lastStatus !== CONFIG.GAME_STATES.LEVEL_COMPLETE &&
+        gameState.status === CONFIG.GAME_STATES.LEVEL_COMPLETE
+      ) {
+        soundManager.playLevelComplete();
+      }
+      lastStatus = gameState.status;
       syncHud();
     },
     () => {
@@ -151,6 +171,7 @@ function init() {
 
   soundBtn.addEventListener("click", () => {
     const enabled = gameState.toggleSound();
+    soundManager.setMuted(!enabled);
     soundBtn.textContent = `Sound: ${enabled ? "ON" : "OFF"}`;
   });
 
@@ -162,7 +183,9 @@ function init() {
       e.preventDefault();
       const prevScore = gameState.score;
       gameState.strikePendulumChime();
-      triggerCanvasFeedback(gameState.score > prevScore);
+      const delta = gameState.score - prevScore;
+      soundManager.playChime(delta > 0, delta >= 100);
+      triggerCanvasFeedback(delta > 0);
       syncHud();
     } else if (e.code === "ArrowLeft" || e.code === "KeyA") {
       gameState.nudgePendulum(-1);
@@ -200,7 +223,9 @@ function init() {
     if (gameState.status === CONFIG.GAME_STATES.PLAYING) {
       const prevScore = gameState.score;
       gameState.strikePendulumChime();
-      triggerCanvasFeedback(gameState.score > prevScore);
+      const delta = gameState.score - prevScore;
+      soundManager.playChime(delta > 0, delta >= 100);
+      triggerCanvasFeedback(delta > 0);
       syncHud();
     }
   });
