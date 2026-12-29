@@ -37,9 +37,9 @@ export const CONFIG = {
     },
     3: {
       name: "Grandmaster",
-      rotationSpeed: 1.5,
+      rotationSpeed: 1.25,
       nodes: 8,
-      targetSeparations: 20,
+      targetSeparations: 16,
       cuckooWeightsActive: true,
     },
   },

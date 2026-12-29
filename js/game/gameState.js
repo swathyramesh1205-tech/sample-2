@@ -43,10 +43,10 @@ export class GameState {
     this.centrifugeAngle = 0;
     this.drumSpinVelocity = 0;
     this.drumInput = 0;
-    this.oreManager.spawnMixedBatch(24);
+    const levelConfig = CONFIG.LEVELS[this.level] || CONFIG.LEVELS[1];
+    this.oreManager.spawnMixedBatch(this.level === 3 ? 32 : 24);
     this.pendulumChime.reset();
     this.temperatureCycler.reset();
-    const levelConfig = CONFIG.LEVELS[this.level] || CONFIG.LEVELS[1];
     this.cuckooWeightManager.reset(Boolean(levelConfig.cuckooWeightsActive));
   }
 
