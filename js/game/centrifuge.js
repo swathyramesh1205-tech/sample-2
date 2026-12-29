@@ -22,7 +22,8 @@ export class CentrifugeMachine {
    * @param {number} time Elapsed time in seconds
    * @param {number} drumSpinVelocity Current drum spin velocity
    */
-  render(ctx, cx, cy, angle, time, drumSpinVelocity = 0, nodeCount = 8, scaleFactor = 1) {
+  render(ctx, cx, cy, angle, time, drumSpinVelocity = 0, nodeCount = 8, scaleFactor = 1, drumCount = 4) {
+    this.drumCount = drumCount;
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(scaleFactor, scaleFactor);

@@ -31,6 +31,7 @@ export class Renderer {
     const centerY = logicalHeight / 2;
 
     const levelConfig = CONFIG.LEVELS[gameState.level] || CONFIG.LEVELS[1];
+    const drumCount = levelConfig.nodes === 2 ? 4 : 6;
 
     this.centrifuge.render(
       ctx,
@@ -40,7 +41,8 @@ export class Renderer {
       gameState.elapsedTime,
       gameState.drumSpinVelocity,
       levelConfig.nodes || 8,
-      gameState.temperatureCycler.scaleFactor
+      gameState.temperatureCycler.scaleFactor,
+      drumCount
     );
 
     gameState.oreManager.render(ctx, centerX, centerY);
