@@ -39,5 +39,6 @@ export class Renderer {
     );
 
     gameState.oreManager.render(ctx, centerX, centerY);
+    gameState.pendulumChime.render(ctx, centerX, centerY);
   }
 }

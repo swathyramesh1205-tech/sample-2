@@ -1,5 +1,6 @@
 import { CONFIG } from "../config.js";
 import { OreManager } from "./ores.js";
+import { PendulumChimeSystem } from "./pendulumChime.js";
 
 /**
  * Manages the current state of the game.
@@ -14,6 +15,7 @@ export class GameState {
     this.elapsedTime = 0;
     this.oreManager = new OreManager();
     this.oreManager.spawnMixedBatch(24);
+    this.pendulumChime = new PendulumChimeSystem();
   }
 
   setLevel(level) {
@@ -32,10 +34,22 @@ export class GameState {
     this.score = 0;
     this.centrifugeAngle = 0;
     this.oreManager.spawnMixedBatch(24);
+    this.pendulumChime.reset();
   }
 
   restartGame() {
     this.startNewGame();
+  }
+
+  strikePendulumChime() {
+    if (this.status !== CONFIG.GAME_STATES.PLAYING) return;
+    const result = this.pendulumChime.strikeChime();
+    this.score += result.points;
+  }
+
+  nudgePendulum(direction) {
+    if (this.status !== CONFIG.GAME_STATES.PLAYING) return;
+    this.pendulumChime.nudge(direction);
   }
 
   /**
@@ -46,9 +60,12 @@ export class GameState {
     this.elapsedTime += dt;
     if (this.status !== CONFIG.GAME_STATES.PLAYING) return;
 
+    this.pendulumChime.update(dt);
+
     const levelConfig = CONFIG.LEVELS[this.level] || CONFIG.LEVELS[1];
+    const effectiveSpeed = levelConfig.rotationSpeed * this.pendulumChime.powerMultiplier;
     this.centrifugeAngle =
-      (this.centrifugeAngle + levelConfig.rotationSpeed * dt) % (Math.PI * 2);
-    this.oreManager.update(dt, levelConfig.rotationSpeed);
+      (this.centrifugeAngle + effectiveSpeed * dt) % (Math.PI * 2);
+    this.oreManager.update(dt, effectiveSpeed);
   }
 }

@@ -79,6 +79,28 @@ function init() {
     soundBtn.textContent = `Sound: ${enabled ? "ON" : "OFF"}`;
   });
 
+  // Pendulum Chime controls: Space/Click to strike, Left/Right (or A/D) to nudge
+  window.addEventListener("keydown", (e) => {
+    if (gameState.status !== CONFIG.GAME_STATES.PLAYING) return;
+
+    if (e.code === "Space" || e.code === "Enter") {
+      e.preventDefault();
+      gameState.strikePendulumChime();
+      syncHud();
+    } else if (e.code === "ArrowLeft" || e.code === "KeyA") {
+      gameState.nudgePendulum(-1);
+    } else if (e.code === "ArrowRight" || e.code === "KeyD") {
+      gameState.nudgePendulum(1);
+    }
+  });
+
+  canvasEl.addEventListener("click", () => {
+    if (gameState.status === CONFIG.GAME_STATES.PLAYING) {
+      gameState.strikePendulumChime();
+      syncHud();
+    }
+  });
+
   syncHud();
   loop.start();
 }
