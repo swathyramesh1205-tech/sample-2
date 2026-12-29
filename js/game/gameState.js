@@ -2,6 +2,7 @@ import { CONFIG } from "../config.js";
 import { OreManager } from "./ores.js";
 import { PendulumChimeSystem } from "./pendulumChime.js";
 import { TemperatureCycler } from "./temperatureCycler.js";
+import { CuckooWeightManager } from "./cuckooWeights.js";
 
 /**
  * Manages the current state of the game.
@@ -21,6 +22,7 @@ export class GameState {
     this.oreManager.spawnMixedBatch(24);
     this.pendulumChime = new PendulumChimeSystem();
     this.temperatureCycler = new TemperatureCycler();
+    this.cuckooWeightManager = new CuckooWeightManager();
   }
 
   setLevel(level) {
@@ -44,6 +46,8 @@ export class GameState {
     this.oreManager.spawnMixedBatch(24);
     this.pendulumChime.reset();
     this.temperatureCycler.reset();
+    const levelConfig = CONFIG.LEVELS[this.level] || CONFIG.LEVELS[1];
+    this.cuckooWeightManager.reset(Boolean(levelConfig.cuckooWeightsActive));
   }
 
   restartGame() {
@@ -80,6 +84,7 @@ export class GameState {
 
     this.pendulumChime.update(dt);
     this.temperatureCycler.update(dt);
+    this.cuckooWeightManager.update(dt);
 
     // Drum spin acceleration & natural deceleration
     const accelRate = 3.2;
@@ -104,7 +109,8 @@ export class GameState {
     const earned = this.oreManager.update(
       dt,
       effectiveSpeed,
-      this.pendulumChime.powerMultiplier
+      this.pendulumChime.powerMultiplier,
+      this.cuckooWeightManager
     );
     if (earned > 0) {
       this.score += earned;

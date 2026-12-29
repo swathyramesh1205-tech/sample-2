@@ -89,7 +89,7 @@ export class OreManager {
    * @param {number} powerMultiplier
    * @returns {number} Points earned from separated ores
    */
-  update(dt, rotationSpeed, powerMultiplier = 1.0) {
+  update(dt, rotationSpeed, powerMultiplier = 1.0, cuckooWeightManager = null) {
     let pointsEarned = 0;
     const isValidSeparation = rotationSpeed >= 0.9 && powerMultiplier >= 1.05;
     const collectorRadius = CONFIG.CENTRIFUGE.RADIUS + 20;
@@ -99,11 +99,19 @@ export class OreManager {
       ore.angle = (ore.angle + orbitRate * dt + Math.PI * 2) % (Math.PI * 2);
 
       if (isValidSeparation) {
-        const radialSpeed = ore.type.separationRate * 32 * Math.min(2.0, rotationSpeed / 1.5);
-        ore.radius = Math.min(collectorRadius, ore.radius + radialSpeed * dt);
+        const blocked =
+          cuckooWeightManager && cuckooWeightManager.isBlocked(ore.angle, ore.radius);
+
+        if (blocked) {
+          // Route temporarily blocked by a cuckoo weight
+          ore.radius = Math.max(this.minRadius + 25, ore.radius - 24 * dt);
+        } else {
+          const radialSpeed = ore.type.separationRate * 32 * Math.min(2.0, rotationSpeed / 1.5);
+          ore.radius = Math.min(collectorRadius, ore.radius + radialSpeed * dt);
+        }
 
         // Check if ore reached the outer collector ring
-        if (ore.radius >= collectorRadius - 2) {
+        if (!blocked && ore.radius >= collectorRadius - 2) {
           const segmentIndex = Math.floor((ore.angle / (Math.PI * 2)) * 8) % 8;
           const isHeavySegment = segmentIndex % 2 === 0;
           const matchesRing =
