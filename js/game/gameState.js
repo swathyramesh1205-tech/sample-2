@@ -1,6 +1,7 @@
 import { CONFIG } from "../config.js";
 import { OreManager } from "./ores.js";
 import { PendulumChimeSystem } from "./pendulumChime.js";
+import { TemperatureCycler } from "./temperatureCycler.js";
 
 /**
  * Manages the current state of the game.
@@ -19,6 +20,7 @@ export class GameState {
     this.oreManager = new OreManager();
     this.oreManager.spawnMixedBatch(24);
     this.pendulumChime = new PendulumChimeSystem();
+    this.temperatureCycler = new TemperatureCycler();
   }
 
   setLevel(level) {
@@ -41,6 +43,7 @@ export class GameState {
     this.drumInput = 0;
     this.oreManager.spawnMixedBatch(24);
     this.pendulumChime.reset();
+    this.temperatureCycler.reset();
   }
 
   restartGame() {
@@ -76,6 +79,7 @@ export class GameState {
     if (this.status !== CONFIG.GAME_STATES.PLAYING) return;
 
     this.pendulumChime.update(dt);
+    this.temperatureCycler.update(dt);
 
     // Drum spin acceleration & natural deceleration
     const accelRate = 3.2;
@@ -92,8 +96,9 @@ export class GameState {
 
     const levelConfig = CONFIG.LEVELS[this.level] || CONFIG.LEVELS[1];
     const effectiveSpeed =
-      levelConfig.rotationSpeed * this.pendulumChime.powerMultiplier +
-      this.drumSpinVelocity;
+      (levelConfig.rotationSpeed * this.pendulumChime.powerMultiplier +
+        this.drumSpinVelocity) *
+      this.temperatureCycler.rotationModifier;
     this.centrifugeAngle =
       (this.centrifugeAngle + effectiveSpeed * dt) % (Math.PI * 2);
     const earned = this.oreManager.update(

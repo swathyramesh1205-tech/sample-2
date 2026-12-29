@@ -39,10 +39,12 @@ export class Renderer {
       gameState.centrifugeAngle,
       gameState.elapsedTime,
       gameState.drumSpinVelocity,
-      levelConfig.nodes || 8
+      levelConfig.nodes || 8,
+      gameState.temperatureCycler.scaleFactor
     );
 
     gameState.oreManager.render(ctx, centerX, centerY);
     gameState.pendulumChime.render(ctx, centerX, centerY);
+    gameState.temperatureCycler.renderGauge(ctx);
   }
 }
