@@ -20,7 +20,11 @@ function init() {
   const levelButtons = document.querySelectorAll(".btn-level");
   const levelObjectiveEl = document.getElementById("level-objective");
   const hudLevelEl = document.getElementById("hud-level");
+  const hudSpeedEl = document.getElementById("hud-speed");
+  const hudTempEl = document.getElementById("hud-temp");
+  const hudPendulumEl = document.getElementById("hud-pendulum");
   const hudProgressEl = document.getElementById("hud-progress");
+  const hudRemainingEl = document.getElementById("hud-remaining");
   const hudScoreEl = document.getElementById("hud-score");
   const hudStatusEl = document.getElementById("hud-status");
   const tutorialBannerEl = document.getElementById("tutorial-banner");
@@ -54,12 +58,34 @@ function init() {
     levelObjectiveEl.textContent = currentConfig.objective;
   };
 
+  const triggerCanvasFeedback = (isGood) => {
+    const cls = isGood ? "feedback-good" : "feedback-bad";
+    canvasEl.classList.remove("feedback-good", "feedback-bad");
+    void canvasEl.offsetWidth; // reflow to restart animation
+    canvasEl.classList.add(cls);
+    setTimeout(() => canvasEl.classList.remove(cls), 300);
+  };
+
   const syncHud = () => {
     const levelConfig = CONFIG.LEVELS[gameState.level] || CONFIG.LEVELS[1];
-    hudLevelEl.textContent = `Level: ${gameState.level}`;
-    hudProgressEl.textContent = `Ores: ${gameState.separatedCount}/${levelConfig.targetSeparations}`;
+    const effectiveSpeed =
+      (levelConfig.rotationSpeed * gameState.pendulumChime.powerMultiplier +
+        gameState.drumSpinVelocity) *
+      gameState.temperatureCycler.rotationModifier;
+    const remaining = Math.max(0, levelConfig.targetSeparations - gameState.separatedCount);
+
+    hudLevelEl.textContent = `Level: ${gameState.level} (${levelConfig.name})`;
+    hudSpeedEl.textContent = `Speed: ${effectiveSpeed.toFixed(2)}`;
+    hudTempEl.textContent = `Temp: ${gameState.temperatureCycler.phaseLabel}`;
+    hudTempEl.style.color = gameState.temperatureCycler.phaseColor;
+    hudPendulumEl.textContent = `Chime: ${gameState.pendulumChime.powerMultiplier.toFixed(2)}x`;
+    hudProgressEl.textContent = `Separated: ${gameState.separatedCount}/${levelConfig.targetSeparations}`;
+    hudRemainingEl.textContent = `Remaining: ${remaining}`;
     hudScoreEl.textContent = `Score: ${gameState.score}`;
-    hudStatusEl.textContent = `State: ${gameState.status}`;
+    hudStatusEl.textContent =
+      gameState.status === CONFIG.GAME_STATES.LEVEL_COMPLETE
+        ? "Objective: Complete!"
+        : `Objective: ${gameState.status}`;
     syncLevelButtons();
 
     if (gameState.status === CONFIG.GAME_STATES.PLAYING && gameState.level === 1) {
@@ -134,7 +160,9 @@ function init() {
 
     if (e.code === "Space" || e.code === "Enter") {
       e.preventDefault();
+      const prevScore = gameState.score;
       gameState.strikePendulumChime();
+      triggerCanvasFeedback(gameState.score > prevScore);
       syncHud();
     } else if (e.code === "ArrowLeft" || e.code === "KeyA") {
       gameState.nudgePendulum(-1);
@@ -170,7 +198,9 @@ function init() {
 
   canvasEl.addEventListener("click", () => {
     if (gameState.status === CONFIG.GAME_STATES.PLAYING) {
+      const prevScore = gameState.score;
       gameState.strikePendulumChime();
+      triggerCanvasFeedback(gameState.score > prevScore);
       syncHud();
     }
   });
