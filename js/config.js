@@ -17,11 +17,30 @@ export const CONFIG = {
     MENU: "MENU",
     PLAYING: "PLAYING",
     PAUSED: "PAUSED",
+    LEVEL_COMPLETE: "LEVEL_COMPLETE",
     GAME_OVER: "GAME_OVER",
   },
   LEVELS: {
-    1: { name: "Apprentice", rotationSpeed: 0.6 },
-    2: { name: "Clockmaker", rotationSpeed: 1.0 },
-    3: { name: "Grandmaster", rotationSpeed: 1.5 },
+    1: {
+      name: "Apprentice",
+      rotationSpeed: 0.5,
+      nodes: 2,
+      targetSeparations: 6,
+      cuckooWeightsActive: false,
+    },
+    2: {
+      name: "Clockmaker",
+      rotationSpeed: 1.0,
+      nodes: 8,
+      targetSeparations: 12,
+      cuckooWeightsActive: true,
+    },
+    3: {
+      name: "Grandmaster",
+      rotationSpeed: 1.5,
+      nodes: 8,
+      targetSeparations: 20,
+      cuckooWeightsActive: true,
+    },
   },
 };

@@ -22,18 +22,18 @@ export class CentrifugeMachine {
    * @param {number} time Elapsed time in seconds
    * @param {number} drumSpinVelocity Current drum spin velocity
    */
-  render(ctx, cx, cy, angle, time, drumSpinVelocity = 0) {
+  render(ctx, cx, cy, angle, time, drumSpinVelocity = 0, nodeCount = 8) {
     ctx.save();
     ctx.translate(cx, cy);
 
-    this.drawOuterCollectorRings(ctx);
+    this.drawOuterCollectorRings(ctx, nodeCount);
     this.drawRotatingAssembly(ctx, angle, time);
     this.drawCenterHub(ctx, angle, drumSpinVelocity);
 
     ctx.restore();
   }
 
-  drawOuterCollectorRings(ctx) {
+  drawOuterCollectorRings(ctx, nodeCount = 8) {
     const r = this.outerRadius;
 
     // Outer structural housing ring
@@ -44,7 +44,7 @@ export class CentrifugeMachine {
     ctx.stroke();
 
     // Segmented collector arcs (alternating Heavy/Amber & Light/Cyan)
-    const segments = 8;
+    const segments = nodeCount;
     const arcSpan = (Math.PI * 2) / segments;
     for (let i = 0; i < segments; i++) {
       const start = i * arcSpan + 0.05;

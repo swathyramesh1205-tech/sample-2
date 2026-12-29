@@ -9,6 +9,7 @@ export class GameState {
   constructor() {
     this.status = CONFIG.GAME_STATES.MENU;
     this.score = 0;
+    this.separatedCount = 0;
     this.level = 1;
     this.soundEnabled = true;
     this.centrifugeAngle = 0;
@@ -34,6 +35,7 @@ export class GameState {
   startNewGame() {
     this.status = CONFIG.GAME_STATES.PLAYING;
     this.score = 0;
+    this.separatedCount = 0;
     this.centrifugeAngle = 0;
     this.drumSpinVelocity = 0;
     this.drumInput = 0;
@@ -99,6 +101,13 @@ export class GameState {
       effectiveSpeed,
       this.pendulumChime.powerMultiplier
     );
-    this.score += earned;
+    if (earned > 0) {
+      this.score += earned;
+      this.separatedCount += Math.round(earned / 25);
+      const target = levelConfig.targetSeparations || 6;
+      if (this.separatedCount >= target) {
+        this.status = CONFIG.GAME_STATES.LEVEL_COMPLETE;
+      }
+    }
   }
 }

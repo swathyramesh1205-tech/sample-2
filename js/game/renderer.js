@@ -30,13 +30,16 @@ export class Renderer {
     const centerX = logicalWidth / 2;
     const centerY = logicalHeight / 2;
 
+    const levelConfig = CONFIG.LEVELS[gameState.level] || CONFIG.LEVELS[1];
+
     this.centrifuge.render(
       ctx,
       centerX,
       centerY,
       gameState.centrifugeAngle,
       gameState.elapsedTime,
-      gameState.drumSpinVelocity
+      gameState.drumSpinVelocity,
+      levelConfig.nodes || 8
     );
 
     gameState.oreManager.render(ctx, centerX, centerY);

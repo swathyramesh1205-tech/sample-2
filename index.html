@@ -14,6 +14,7 @@
       </div>
       <div class="hud-right">
         <span id="hud-level">Level: 1</span>
+        <span id="hud-progress">Ores: 0/6</span>
         <span id="hud-score">Score: 0</span>
         <span id="hud-status">State: MENU</span>
         <button id="btn-hud-restart" type="button" class="btn-hud">Restart</button>
@@ -22,6 +23,10 @@
 
     <main id="canvas-container">
       <canvas id="game-canvas" aria-label="Cuckoo Centrifuge Game Canvas"></canvas>
+
+      <div id="tutorial-banner" class="tutorial-banner hidden">
+        Hold <strong>W / &uarr;</strong> or <strong>Scroll</strong> to spin drums &bull; Press <strong>SPACE</strong> when pendulum hits green &bull; Separate <strong>6</strong> ores!
+      </div>
 
       <div id="main-screen" class="overlay-screen">
         <div class="panel menu-panel">
@@ -59,6 +64,17 @@
             <li>Toggle <strong>Sound</strong> on or off at any time from the menu.</li>
           </ul>
           <button id="btn-close-instructions" type="button" class="btn-primary">Back to Menu</button>
+        </div>
+      </div>
+
+      <div id="level-complete-modal" class="overlay-screen hidden">
+        <div class="panel">
+          <h2>Level Complete!</h2>
+          <p id="level-complete-summary" class="subtitle">You separated all target ores!</p>
+          <div class="secondary-actions">
+            <button id="btn-next-level" type="button" class="btn-primary">Next Level</button>
+            <button id="btn-complete-restart" type="button" class="btn-secondary">Replay</button>
+          </div>
         </div>
       </div>
     </main>

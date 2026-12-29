@@ -19,8 +19,14 @@ function init() {
   const hudRestartBtn = document.getElementById("btn-hud-restart");
   const levelButtons = document.querySelectorAll(".btn-level");
   const hudLevelEl = document.getElementById("hud-level");
+  const hudProgressEl = document.getElementById("hud-progress");
   const hudScoreEl = document.getElementById("hud-score");
   const hudStatusEl = document.getElementById("hud-status");
+  const tutorialBannerEl = document.getElementById("tutorial-banner");
+  const levelCompleteModalEl = document.getElementById("level-complete-modal");
+  const levelCompleteSummaryEl = document.getElementById("level-complete-summary");
+  const nextLevelBtn = document.getElementById("btn-next-level");
+  const completeRestartBtn = document.getElementById("btn-complete-restart");
 
   const canvasManager = new CanvasManager(
     canvasEl,
@@ -31,21 +37,38 @@ function init() {
   const renderer = new Renderer(canvasManager);
 
   const syncHud = () => {
+    const levelConfig = CONFIG.LEVELS[gameState.level] || CONFIG.LEVELS[1];
     hudLevelEl.textContent = `Level: ${gameState.level}`;
+    hudProgressEl.textContent = `Ores: ${gameState.separatedCount}/${levelConfig.targetSeparations}`;
     hudScoreEl.textContent = `Score: ${gameState.score}`;
     hudStatusEl.textContent = `State: ${gameState.status}`;
+
+    if (gameState.status === CONFIG.GAME_STATES.PLAYING && gameState.level === 1) {
+      tutorialBannerEl.classList.remove("hidden");
+    } else {
+      tutorialBannerEl.classList.add("hidden");
+    }
+
+    if (gameState.status === CONFIG.GAME_STATES.LEVEL_COMPLETE) {
+      levelCompleteSummaryEl.textContent = `Level ${gameState.level} (${levelConfig.name}) cleared! Score: ${gameState.score}`;
+      levelCompleteModalEl.classList.remove("hidden");
+    } else {
+      levelCompleteModalEl.classList.add("hidden");
+    }
   };
 
   const startOrRestart = () => {
     gameState.restartGame();
     mainScreenEl.classList.add("hidden");
     instructionsModalEl.classList.add("hidden");
+    levelCompleteModalEl.classList.add("hidden");
     syncHud();
   };
 
   const loop = new GameLoop(
     (dt) => {
       gameState.update(dt);
+      syncHud();
     },
     () => {
       renderer.render(gameState);
@@ -65,6 +88,13 @@ function init() {
   startBtn.addEventListener("click", startOrRestart);
   menuRestartBtn.addEventListener("click", startOrRestart);
   hudRestartBtn.addEventListener("click", startOrRestart);
+  completeRestartBtn.addEventListener("click", startOrRestart);
+
+  nextLevelBtn.addEventListener("click", () => {
+    const next = Math.min(3, gameState.level + 1);
+    gameState.setLevel(next);
+    startOrRestart();
+  });
 
   instructionsBtn.addEventListener("click", () => {
     instructionsModalEl.classList.remove("hidden");
