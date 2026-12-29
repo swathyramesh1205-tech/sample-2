@@ -18,6 +18,7 @@ function init() {
   const menuRestartBtn = document.getElementById("btn-menu-restart");
   const hudRestartBtn = document.getElementById("btn-hud-restart");
   const levelButtons = document.querySelectorAll(".btn-level");
+  const levelObjectiveEl = document.getElementById("level-objective");
   const hudLevelEl = document.getElementById("hud-level");
   const hudProgressEl = document.getElementById("hud-progress");
   const hudScoreEl = document.getElementById("hud-score");
@@ -36,12 +37,30 @@ function init() {
   const gameState = new GameState();
   const renderer = new Renderer(canvasManager);
 
+  const syncLevelButtons = () => {
+    levelButtons.forEach((btn) => {
+      const lvl = Number(btn.dataset.level);
+      const isUnlocked = lvl <= gameState.unlockedLevel;
+      const isCompleted = gameState.completedLevels.has(lvl);
+      const baseName = CONFIG.LEVELS[lvl].name;
+
+      btn.disabled = !isUnlocked;
+      btn.classList.toggle("locked", !isUnlocked);
+      btn.classList.toggle("active", lvl === gameState.level);
+      btn.textContent = isCompleted ? `${lvl}. ${baseName} ✓` : `${lvl}. ${baseName}`;
+    });
+
+    const currentConfig = CONFIG.LEVELS[gameState.level] || CONFIG.LEVELS[1];
+    levelObjectiveEl.textContent = currentConfig.objective;
+  };
+
   const syncHud = () => {
     const levelConfig = CONFIG.LEVELS[gameState.level] || CONFIG.LEVELS[1];
     hudLevelEl.textContent = `Level: ${gameState.level}`;
     hudProgressEl.textContent = `Ores: ${gameState.separatedCount}/${levelConfig.targetSeparations}`;
     hudScoreEl.textContent = `Score: ${gameState.score}`;
     hudStatusEl.textContent = `State: ${gameState.status}`;
+    syncLevelButtons();
 
     if (gameState.status === CONFIG.GAME_STATES.PLAYING && gameState.level === 1) {
       tutorialBannerEl.classList.remove("hidden");
@@ -91,7 +110,7 @@ function init() {
   completeRestartBtn.addEventListener("click", startOrRestart);
 
   nextLevelBtn.addEventListener("click", () => {
-    const next = Math.min(3, gameState.level + 1);
+    const next = Math.min(5, gameState.level + 1);
     gameState.setLevel(next);
     startOrRestart();
   });

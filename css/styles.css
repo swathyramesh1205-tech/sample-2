@@ -164,8 +164,20 @@ body {
 
 .level-buttons {
   display: flex;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.45rem;
   justify-content: center;
+}
+
+.btn-level.locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.level-objective {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: #f5d487;
 }
 
 .btn-level {

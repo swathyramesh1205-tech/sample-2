@@ -13,6 +13,8 @@ export class GameState {
     this.score = 0;
     this.separatedCount = 0;
     this.level = 1;
+    this.unlockedLevel = this.loadUnlockedLevel();
+    this.completedLevels = new Set();
     this.soundEnabled = true;
     this.centrifugeAngle = 0;
     this.drumSpinVelocity = 0;
@@ -25,8 +27,25 @@ export class GameState {
     this.cuckooWeightManager = new CuckooWeightManager();
   }
 
+  loadUnlockedLevel() {
+    try {
+      const saved = Number(localStorage.getItem("g1161_unlocked_level"));
+      return saved >= 1 && saved <= 5 ? saved : 1;
+    } catch {
+      return 1;
+    }
+  }
+
+  saveUnlockedLevel() {
+    try {
+      localStorage.setItem("g1161_unlocked_level", String(this.unlockedLevel));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
   setLevel(level) {
-    if (CONFIG.LEVELS[level]) {
+    if (CONFIG.LEVELS[level] && level <= this.unlockedLevel) {
       this.level = level;
     }
   }
@@ -118,6 +137,11 @@ export class GameState {
       const target = levelConfig.targetSeparations || 6;
       if (this.separatedCount >= target) {
         this.status = CONFIG.GAME_STATES.LEVEL_COMPLETE;
+        this.completedLevels.add(this.level);
+        if (this.level >= this.unlockedLevel && this.unlockedLevel < 5) {
+          this.unlockedLevel = this.level + 1;
+          this.saveUnlockedLevel();
+        }
       }
     }
   }
