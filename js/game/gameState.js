@@ -94,6 +94,11 @@ export class GameState {
       this.drumSpinVelocity;
     this.centrifugeAngle =
       (this.centrifugeAngle + effectiveSpeed * dt) % (Math.PI * 2);
-    this.oreManager.update(dt, Math.max(0.2, effectiveSpeed));
+    const earned = this.oreManager.update(
+      dt,
+      effectiveSpeed,
+      this.pendulumChime.powerMultiplier
+    );
+    this.score += earned;
   }
 }

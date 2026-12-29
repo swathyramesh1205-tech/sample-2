@@ -9,6 +9,7 @@ export const ORE_TYPES = {
     name: "Aether Dust",
     density: 1.2,
     separationRate: 0.45,
+    targetRing: "LIGHT",
     color: "#38bdf8",
     highlight: "#bae6fd",
     shape: "circle",
@@ -19,6 +20,7 @@ export const ORE_TYPES = {
     name: "Copper Shard",
     density: 2.8,
     separationRate: 0.72,
+    targetRing: "LIGHT",
     color: "#fb923c",
     highlight: "#fed7aa",
     shape: "triangle",
@@ -29,6 +31,7 @@ export const ORE_TYPES = {
     name: "Brass Nugget",
     density: 4.5,
     separationRate: 1.0,
+    targetRing: "HEAVY",
     color: "#facc15",
     highlight: "#fef08a",
     shape: "diamond",
@@ -39,6 +42,7 @@ export const ORE_TYPES = {
     name: "Chronos Lead",
     density: 7.4,
     separationRate: 1.38,
+    targetRing: "HEAVY",
     color: "#a855f7",
     highlight: "#e9d5ff",
     shape: "hexagon",
@@ -76,26 +80,53 @@ export class OreManager {
   }
 
   /**
-   * Updates ore positions: heavier ores separate outward faster than lighter ores.
+   * Updates ore positions:
+   * - Requires valid rotation speed (>= 0.9) and chime timing (powerMultiplier >= 1.05).
+   * - When valid, ores separate outward toward their matching outer collector ring.
+   * - When invalid, ores stall/drift inward, preventing successful separation.
    * @param {number} dt
    * @param {number} rotationSpeed
+   * @param {number} powerMultiplier
+   * @returns {number} Points earned from separated ores
    */
-  update(dt, rotationSpeed) {
+  update(dt, rotationSpeed, powerMultiplier = 1.0) {
+    let pointsEarned = 0;
+    const isValidSeparation = rotationSpeed >= 0.9 && powerMultiplier >= 1.05;
+    const collectorRadius = CONFIG.CENTRIFUGE.RADIUS + 20;
+
     for (const ore of this.ores) {
-      // Orbit with the centrifuge, slightly offset by density drag
       const orbitRate = rotationSpeed * (1 + ore.type.density * 0.04);
-      ore.angle = (ore.angle + orbitRate * dt) % (Math.PI * 2);
+      ore.angle = (ore.angle + orbitRate * dt + Math.PI * 2) % (Math.PI * 2);
 
-      // Radial separation outward proportional to density & separationRate
-      const targetRadius =
-        this.minRadius +
-        ((ore.type.density / 8.0) * (this.maxRadius - this.minRadius));
-      const radialSpeed = ore.type.separationRate * 28;
+      if (isValidSeparation) {
+        const radialSpeed = ore.type.separationRate * 32 * Math.min(2.0, rotationSpeed / 1.5);
+        ore.radius = Math.min(collectorRadius, ore.radius + radialSpeed * dt);
 
-      if (ore.radius < targetRadius) {
-        ore.radius = Math.min(targetRadius, ore.radius + radialSpeed * dt);
+        // Check if ore reached the outer collector ring
+        if (ore.radius >= collectorRadius - 2) {
+          const segmentIndex = Math.floor((ore.angle / (Math.PI * 2)) * 8) % 8;
+          const isHeavySegment = segmentIndex % 2 === 0;
+          const matchesRing =
+            (ore.type.targetRing === "HEAVY" && isHeavySegment) ||
+            (ore.type.targetRing === "LIGHT" && !isHeavySegment);
+
+          if (matchesRing) {
+            pointsEarned += 25;
+            // Respawn fresh ore near the hub
+            ore.radius = this.minRadius + Math.random() * 20;
+            ore.angle = Math.random() * Math.PI * 2;
+          }
+        }
+      } else {
+        // Incorrect rotation or timing: drift inward, preventing separation
+        const fallbackRadius = this.minRadius + 25;
+        if (ore.radius > fallbackRadius) {
+          ore.radius = Math.max(fallbackRadius, ore.radius - 18 * dt);
+        }
       }
     }
+
+    return pointsEarned;
   }
 
   /**
